@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KissaCut: Outlier finder</title>
+<style>
+body{margin:0;background:#f6f4fb;color:#17132e;font:16px/1.5 'Anek Latin',system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:20px}a{color:#4a2fc9}
+input,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #ddd8ee}input{width:100%;box-sizing:border-box;margin:4px 0 10px}button{background:#4a2fc9;color:#fff;cursor:pointer}button:disabled{opacity:.5}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:16px}.c{background:#fff;border:1px solid #ddd8ee;border-radius:14px;padding:10px}.c img{width:100%;border-radius:8px}.x{font-weight:800;color:#e0475b}
+</style></head><body><main>
+<a href="index.html">← KissaCut</a><h1>Outlier finder</h1><p>See which recent videos beat a channel’s usual views.</p>
+<label>YouTube Data API key (saved only in this browser)<input id="key" type="password"></label>
+<label>Up to 3 channel handles, separated by commas<input id="ch" placeholder="@channelone, @channeltwo"></label>
+<button id="go">Find outliers</button> <span id="msg" role="status"></span><div class="g" id="out"></div></main>
+<script>
+const $=id=>document.getElementById(id);
+for(const i of ['key','ch'])try{$(i).value=localStorage.getItem('kc_'+i)||''}catch{}
+async function api(path,q){const r=await fetch('https://www.googleapis.com/youtube/v3/'+path+'?'+new URLSearchParams({...q,key:$('key').value.trim()}));const j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);return j}
+async function channel(h){
+ const c=(await api('channels',{part:'snippet,contentDetails',forHandle:h})).items?.[0];if(!c)throw Error('Channel not found: '+h);
+ const p=await api('playlistItems',{part:'contentDetails',playlistId:c.contentDetails.relatedPlaylists.uploads,maxResults:30});
+ const v=(await api('videos',{part:'snippet,statistics',id:p.items.map(i=>i.contentDetails.videoId).join()})).items;
+ const s=v.map(x=>+x.statistics.viewCount||0).sort((a,b)=>a-b),n=s.length,med=(s[(n-1)>>1]+s[n>>1])/2||1;
+ return v.map(x=>({id:x.id,t:x.snippet.title,c:c.snippet.title,img:x.snippet.thumbnails.medium.url,views:+x.statistics.viewCount||0,x:(+x.statistics.viewCount||0)/med,days:Math.max(1,(Date.now()-Date.parse(x.snippet.publishedAt))/864e5)}))}
+$('go').onclick=async()=>{
+ const hs=$('ch').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,3);
+ if(!$('key').value||!hs.length){$('msg').textContent='Add your key and at least one handle.';return}
+ for(const i of ['key','ch'])try{localStorage.setItem('kc_'+i,$(i).value)}catch{}
+ $('go').disabled=true;$('msg').textContent='Loading…';$('out').replaceChildren();
+ try{const all=(await Promise.all(hs.map(channel))).flat().filter(v=>v.x>=2).sort((a,b)=>b.x-a.x);
+  $('msg').textContent=all.length?all.length+' outliers (2× or more)':'No video reached 2× in the last 30 uploads.';
+  for(const v of all){const d=document.createElement('div');d.className='c';
+   const img=new Image();img.src=v.img;img.alt='';const a=document.createElement('a');a.href='https://youtu.be/'+v.id;a.target='_blank';a.rel='noopener';a.textContent=v.t;
+   const m=document.createElement('div');m.textContent=`${v.c} · ${v.views.toLocaleString()} views · ${Math.round(v.views/v.days).toLocaleString()}/day`;
+   const x=document.createElement('div');x.className='x';x.textContent=v.x.toFixed(1)+'× median';d.append(img,a,m,x);$('out').append(d)}
+ }catch(e){$('msg').textContent=e.message}
+ $('go').disabled=false};
+</script></body></html>

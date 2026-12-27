@@ -1,6 +1,6 @@
 const http=require('http'),fs=require('fs');
 const KEY=process.env.GEMINI_API_KEY,CODE=process.env.ACCESS_CODE,LIMIT=+process.env.DAILY_LIMIT||50,MODEL=process.env.IMAGE_MODEL||'gemini-nano-banana-2.1';
-const FILES={'index.html':'text/html','studio.html':'text/html','shorts.html':'text/html','thumbnail.html':'text/html','config.js':'text/javascript','logo.svg':'image/svg+xml'};
+const FILES={'index.html':'text/html','studio.html':'text/html','shorts.html':'text/html','thumbnail.html':'text/html','config.js':'text/javascript','logo.svg':'image/svg+xml','app.html':'text/html','outliers.html':'text/html'};
 let day='',used=0;
 http.createServer(async(q,r)=>{
 const send=(s,o)=>{r.writeHead(s,{'content-type':'application/json'});r.end(JSON.stringify(o))};
