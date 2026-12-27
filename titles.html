@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KissaCut: Title generator</title>
+<style>body{margin:0;background:#f6f4fb;color:#17132e;font:16px/1.5 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:20px}a{color:#4a2fc9}textarea,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #ddd8ee}textarea{width:100%;box-sizing:border-box}button{background:#4a2fc9;color:#fff}pre{white-space:pre-wrap;font:inherit}</style></head><body><main>
+<a href="app.html">← Dashboard</a><h1>Titles and hooks</h1><p>5 credits each time. Don’t enter private information.</p>
+<textarea id="t" rows="3" maxlength="500" placeholder="What is your video about?"></textarea><button id="go">Generate</button><p id="msg" role="status"></p><pre id="out"></pre></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+$('go').onclick=async()=>{
+ $('go').disabled=true;$('msg').textContent='Writing…';
+ try{const db=supabase.createClient(KC.url,KC.key),{data:{session}}=await db.auth.getSession();
+  if(!session)throw Error('Sign in on the Dashboard first.');
+  const r=await fetch('/api/titles',{method:'POST',headers:{authorization:'Bearer '+session.access_token},body:JSON.stringify({topic:$('t').value})}),j=await r.json();
+  if(!r.ok)throw Error(j.error);$('out').textContent=j.text;$('msg').textContent=j.left+' credits left';
+ }catch(e){$('msg').textContent=e.message}
+ $('go').disabled=false};
+</script></body></html>
