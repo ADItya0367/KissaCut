@@ -1,0 +1,190 @@
+<!doctype html><html lang="en"><head><script>/* outside Claude: saving is a normal download; AI features are not connected */
+window.claude={use:async n=>n==='downloads'?{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;a.click()}}:null};</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KissaCut: free browser video editor for documentaries and shorts</title><link rel="icon" href="logo.svg"><meta name="description" content="Cut silences, add titles and captions, and make vertical shorts in your browser."><meta property="og:title" content="KissaCut: free browser video editor for documentaries and shorts"><meta property="og:description" content="Cut silences, add titles and captions, and make vertical shorts in your browser.">
+<meta name="claude:search" content="The home page for KissaCut, a browser editor for documentary videos. It has an interactive editing demo, animated feature cards and a link to the editor.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090b1a;--ink:#f1f2ff;--mute:#a9adcf;--panel:#12152b;--line:#2a2f57;--a:#7c6cff;--b:#22d3c5;--y:#ffd23f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Manrope,sans-serif;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:9}
+.glow{position:fixed;width:520px;height:520px;border-radius:50%;background:radial-gradient(#7c6cff33,transparent 65%);pointer-events:none;translate:-50% -50%;left:50%;top:20%;transition:left .3s,top .3s}
+.w{max-width:1080px;margin:auto;padding:0 20px;position:relative}
+nav{display:flex;gap:22px;align-items:center;padding:14px 0;position:sticky;top:env(safe-area-inset-top,0px);background:#090b1ae6;backdrop-filter:blur(10px);z-index:8;flex-wrap:wrap}nav b{font:800 22px Sora,sans-serif;margin-right:auto}a{color:inherit;text-decoration:none}
+.btn{background:linear-gradient(100deg,var(--a),var(--b));color:#06071a;font-weight:700;padding:11px 24px;border-radius:40px;display:inline-block;transition:transform .25s,box-shadow .25s}.btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px #7c6cff66}
+h1,h2,h3{font-family:Sora,sans-serif;line-height:1.1;margin:0 0 14px}h1{font-size:clamp(38px,7vw,74px);font-weight:800}h2{font-size:clamp(28px,4vw,42px)}
+header{text-align:center;padding:64px 0 40px}header p{color:var(--mute)}
+.app{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 30px 80px #0008}
+.screen{aspect-ratio:16/7;border-radius:12px;background:linear-gradient(135deg,#232a5c,#0d3b45);display:grid;place-items:center;padding:12px;overflow:hidden;text-align:center}
+#cap{font:800 clamp(18px,4vw,42px) Sora,sans-serif;animation:pop .5s}
+#cap.lower{align-self:end;justify-self:start;background:var(--y);color:#111;padding:6px 18px;font-size:clamp(15px,2.5vw,26px)}
+#cap.doc{background:linear-gradient(var(--y),var(--y)) 0 90%/100% 40% no-repeat #fbfaf6;color:#111;padding:20px 28px}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}}
+.tl{display:flex;gap:3px;height:52px;margin:12px 0;position:relative}
+.tl button{flex:3 1 0;border:0;border-radius:6px;background:var(--a);cursor:pointer;min-width:0;transition:flex-grow .5s,filter .2s,transform .2s}.tl button:hover{filter:brightness(1.3);transform:scaleY(1.12)}
+.tl .q{flex-grow:1.6;background:#ef5b5b}.tl .q.cut{flex-grow:.15;opacity:.5}
+#head{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff;left:0;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip,input{font:600 15px Manrope,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:30px;padding:8px 16px}.chip{cursor:pointer;transition:.2s}.chip:hover{border-color:var(--b)}.chip[aria-pressed=true]{background:var(--a);border-color:var(--a)}
+input{flex:1;min-width:180px}:focus-visible{outline:3px solid var(--b)}
+section{padding:96px 0 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:radial-gradient(260px at var(--x,50%) var(--yy,0%),#7c6cff30,transparent),var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;transition:transform .2s,border-color .2s}.card:hover{border-color:var(--a)}.card p{color:var(--mute);margin:0}.ico{width:120px;height:120px}
+.rv{opacity:0;transform:translateY(30px);transition:.7s}.rv.in{opacity:1;transform:none}
+details{border-top:1px solid var(--line);padding:18px 0}summary{cursor:pointer;font-weight:600}details p{color:var(--mute)}
+.end{text-align:center}footer{margin-top:80px;border-top:1px solid var(--line);padding:24px 0;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}}
+</style><link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;800&family=Anek+Malayalam:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{--bg:#f6f4fb !important;--ink:#17132e !important;--mute:#5d587a !important;--panel:#fff !important;--line:#ddd8ee !important;--go:#4a2fc9 !important;--on:#fff !important;--hot:#e0475b !important;--a:#4a2fc9 !important;--b:#e88a00 !important;--y:#ffb020 !important;color-scheme:light !important}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0b1d !important;--ink:#f3f0ff !important;--mute:#aaa4c8 !important;--panel:#19152e !important;--line:#332c55 !important;--go:#ffb020 !important;--on:#1b1200 !important;--hot:#ff6b7d !important;--a:#ffb020 !important;--b:#ff7a59 !important;--y:#ffb020 !important;color-scheme:dark !important}}:root[data-theme=dark]{--bg:#0e0b1d !important;--ink:#f3f0ff !important;--mute:#aaa4c8 !important;--panel:#19152e !important;--line:#332c55 !important;--go:#ffb020 !important;--on:#1b1200 !important;--hot:#ff6b7d !important;--a:#ffb020 !important;--b:#ff7a59 !important;--y:#ffb020 !important;color-scheme:dark !important}
+body,button,input,select,textarea,.file{font-family:'Anek Latin','Anek Malayalam',sans-serif!important}h1,h2,h3,nav b{font-family:'Anek Latin',sans-serif!important;letter-spacing:-.01em}
+body{background:radial-gradient(900px 420px at 80% -10%,color-mix(in srgb,var(--go) 16%,transparent),transparent),var(--bg)!important;background-attachment:fixed!important}
+button,.file,input,select,textarea{border-radius:10px!important;transition:.18s}button:hover,.file:hover{box-shadow:0 6px 18px color-mix(in srgb,var(--go) 30%,transparent)}input,select,textarea{background:var(--panel);color:var(--ink)}input[type=range],input[type=checkbox]{accent-color:var(--go)}
+.main,.btn{background:var(--go)!important;color:var(--on)!important}
+.top{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--line)}.top b{font-size:22px;font-weight:800;margin-right:auto}.top a{color:inherit;text-decoration:none;font-weight:600}.top a:hover{color:var(--go)}
+aside,.p,.card,.app{border-radius:16px!important;box-shadow:0 10px 30px #0000001f}.g summary{font-size:15px}
+#studio canvas{width:auto;max-width:100%;max-height:60vh;margin:auto;box-shadow:0 18px 50px #0006}main>div>canvas{width:auto;max-width:100%;max-height:78vh;display:block;margin:0 auto 10px;box-shadow:0 18px 50px #0006}
+#tl i{border-radius:4px}.lane:nth-child(2) .bar{background:#7a5cff;color:#fff}.lane:nth-child(3) .bar{background:#0f8b7a;color:#fff}.lane:nth-child(4) .bar{background:#c2416b;color:#fff}
+nav{background:color-mix(in srgb,var(--bg) 92%,transparent)!important}nav a:not(.btn){color:inherit;text-decoration:none;font-weight:600}.p>label{display:grid;gap:4px}.p>label:has([type=checkbox]){display:flex;gap:8px}</style>
+<style>[hidden]{display:none!important}nav a[aria-current=page]{color:var(--a);border-bottom:2px solid var(--a)}.pop{animation:rise .5s ease both}.pop:nth-child(2){animation-delay:.08s}.pop:nth-child(3){animation-delay:.16s}.pop:nth-child(n+4){animation-delay:.24s}@keyframes rise{from{opacity:0;transform:translateY(18px)}}@media(prefers-reduced-motion:reduce){.pop{animation:none}}</style>
+</head><body><div class="glow"></div><div class="w">
+<nav><b><img src="logo.svg" width="32" height="32" alt="" style="vertical-align:middle;margin-right:8px">KissaCut</b><a href="#home">Home</a><a href="#editor">Editor</a><a href="#shorts">Shorts</a><a href="thumbnail.html">Thumbnail maker</a><a href="#ai">AI tools</a><a href="#guide">Guide</a><a href="#pro">Pro</a><a class="btn ed">Open editor</a></nav>
+<header><h1>Cut to the story.</h1><p>A browser studio for Indian storytellers. Edit documentaries, then turn them into vertical shorts.</p><a class="btn ed">Start editing</a></header>
+<div class="app"><div class="screen"><div id="cap">What changed in 1991?</div></div>
+<div class="tl" id="tl"><div id="head"></div></div>
+<div class="row"><button class="chip" data-s="" aria-pressed="true">Title</button><button class="chip" data-s="lower" aria-pressed="false">Lower third</button><button class="chip" data-s="doc" aria-pressed="false">Document</button><input id="in" aria-label="Demo text" placeholder="Type your own headline"></div>
+<p id="len" role="status">Demo: select a red pause to cut it. Demo length 60 seconds.</p></div>
+<section id="features" class="rv"><h2>Built for documentary work</h2><div class="grid">
+<article class="card"><div class="ico" data-l="cut"></div><h3>Silence cuts</h3><p>Review each pause and decide what stays.</p></article>
+<article class="card"><div class="ico" data-l="cap"></div><h3>Captions</h3><p>Import an SRT file or type captions yourself.</p></article>
+<article class="card"><div class="ico" data-l="wave"></div><h3>Sound cleanup</h3><p>Basic reduction of rumble and quiet background noise.</p></article>
+<article class="card"><div class="ico" data-l="out"></div><h3>1080p export</h3><p>Render your edit in real time and save it.</p></article></div></section>
+<section class="rv"><h2>More in the studio</h2><div class="grid">
+<article class="card"><h3>Edit by typing</h3><p>Describe a change and AI applies it for you to check.</p></article>
+<article class="card"><h3>Shorts maker</h3><p>Vertical clips that follow a face, with captions.</p></article>
+<article class="card"><h3>Charts and templates</h3><p>Bar charts, quotes, titles and document highlights.</p></article></div></section>
+<section id="faq" class="rv"><h2>Common questions</h2>
+<details><summary>Is my video uploaded?</summary><p>The video stays on your device. AI tools send caption text and your typed instructions to AI.</p></details>
+<details><summary>Can it edit an hour-long video?</summary><p>Not reliably yet. Start with short clips.</p></details>
+<details><summary>Does AI edit for me?</summary><p>It can suggest graphics, shorts and changes. It works from captions and cannot watch your video.</p></details></section>
+<section class="end rv"><h2>Try it with a short clip</h2><a class="btn ed">Open editor</a></section>
+<footer>KissaCut. Early version.</footer></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+all('.ed').forEach(a=>{a.href='studio.html';});
+const cap=$('#cap'),replay=()=>{cap.style.animation='none';cap.offsetWidth;cap.style.animation=''};
+all('[data-s]').forEach(b=>b.onclick=()=>{all('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));cap.className=b.dataset.s;replay()});
+$('#in').oninput=e=>cap.textContent=e.target.value||'What changed in 1991?';
+let n=0;[0,1,0,0,1,0,1,0].forEach(q=>{const b=document.createElement('button');b.ariaLabel=q?'Pause, select to cut':'Speech clip';if(q)b.className='q';b.onclick=()=>{if(q){b.classList.toggle('cut');n=all('.q.cut').length;$('#len').textContent=n+' pause'+(n===1?'':'s')+' cut. Demo length '+(60-n*5)+' seconds.'}else replay()};$('#tl').append(b)});
+let t=0;if(!still)(function run(){t=(t+.12)%100;$('#head').style.left=t+'%';requestAnimationFrame(run)})();
+addEventListener('pointermove',e=>{$('.glow').style.left=e.clientX+'px';$('.glow').style.top=e.clientY+'px'});
+all('.card').forEach(c=>{c.onpointermove=e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;c.style.setProperty('--x',x+'px');c.style.setProperty('--yy',y+'px');if(!still)c.style.transform=`perspective(700px) rotateX(${(.5-y/r.height)*7}deg) rotateY(${(x/r.width-.5)*7}deg)`};c.onpointerleave=()=>c.style.transform=''});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.1});all('.rv').forEach(x=>io.observe(x));
+/* Lottie animations, authored here */
+const v=k=>({a:0,k}),ease={i:{x:[.4],y:[1]},o:{x:[.6],y:[0]}},anim=(a,b,d=0)=>({a:1,k:[{t:d,s:a,...ease},{t:d+25,s:b,...ease},{t:d+50,s:a}]});
+const C={a:[.49,.42,1,1],b:[.13,.83,.77,1],r:[.94,.36,.36,1]};
+const box=(x,y,w,h,c,m={},off=0)=>({ty:4,ip:0,op:75,st:0,ks:{o:v(100),r:v(0),a:v([0,0,0]),p:m.p||v([x,y,0]),s:m.s||v([100,100,100])},shapes:[{ty:'gr',it:[{ty:'rc',p:v([off,0]),s:v([w,h]),r:v(5)},{ty:'fl',c:v(C[c]),o:v(100)},{ty:'tr',p:v([0,0]),a:v([0,0]),s:v([100,100]),r:v(0),o:v(100)}]}]});
+const sets={
+cut:[box(0,60,32,40,'a',{p:anim([22,60,0],[41,60,0])}),box(0,60,32,40,'a',{p:anim([98,60,0],[79,60,0])}),box(60,60,30,40,'r',{s:anim([100,100,100],[0,100,100])})],
+wave:[20,40,60,80,100].map((x,i)=>box(x,60,11,70,i%2?'b':'a',{s:anim([100,25,100],[100,100,100],i*5)})),
+cap:[38,62,86].map((y,i)=>box(18,y,[84,62,74][i],13,i?'a':'b',{s:anim([10,100,100],[100,100,100],i*8)},[42,31,37][i])),
+out:[box(0,0,18,40,'b',{p:anim([60,24,0],[60,56,0])}),box(0,0,42,14,'b',{p:anim([60,45,0],[60,77,0])}),box(60,100,84,12,'a')]};
+if(window.lottie)all('.ico').forEach(el=>{const a=lottie.loadAnimation({container:el,renderer:'svg',loop:true,autoplay:!still,animationData:{v:'5.7.0',fr:30,ip:0,op:75,w:120,h:120,layers:sets[el.dataset.l]}}),card=el.parentNode;card.addEventListener('pointerenter',()=>a.setSpeed(2.5));card.addEventListener('pointerleave',()=>a.setSpeed(1))});
+</script><script>(()=>{const STUDIO='studio.html',SHORTS='shorts.html';
+const data={
+editor:['Everything on one timeline','Cut, explain and finish your documentary.',STUDIO,'Open Studio',[
+['Proof Trail','Attach a source to any fact on screen, find the ones without one, and add a sources card.'],['👑 Proof Page','Share a page showing each sourced fact with its frame and timestamp. Pro feature, free during beta.'],['Cuts and timeline','Split, remove and restore clips. Trim silences with adjustable sensitivity, then drag layers to retime them.'],
+['Graphics','Titles, labels, document highlights, lower thirds, big numbers, quotes, chapter bands and bar charts.'],
+['Visuals','Photos, video, Lottie animations, overlays, built-in backgrounds and a blur box.'],
+['Sound','Basic voice processing, background music that dips under speech, and sound effects.'],
+['Effects','Colour looks, vignette, punch-in cuts and fades.'],
+['Finish','Undo, autosave, project files, captions file, thumbnail maker and 1080p export.']]],
+shorts:['Wide video, vertical story','Make short clips from a longer video.',SHORTS,'Open Shorts maker',[
+['Face following','Keeps a front-facing face in frame. You can also set the position yourself.'],
+['Moment picking','AI picks from your captions. Without captions, it picks parts with the most sound.'],
+['Caption styles','Highlighted word or yellow box, at the height you choose.'],
+['Batch export','Export every short, then save each file.']]],
+ai:['AI that you can check','Suggestions stay editable. Review them before you export.',STUDIO,'Try in Studio',[
+['Auto edit','Cuts pauses and, with captions, suggests graphics.'],
+['Edit by typing','Try: cut the first 3 seconds and make it black and white.'],
+['Upload kit','Drafts titles, a description and chapters from your captions.'],
+['Claims to check','Lists numbers and names to verify. It does not judge whether they are true.']]],
+pro:['Don’t just tell them. Show your proof.','Proof Page turns the facts in your film into a page viewers can check.',STUDIO,'Try it free in beta',[
+['Free','Studio videos up to 5 minutes, Shorts uploads up to 1 minute, Proof Trail and 1080p export.'],['Pro, coming soon','Longer videos, SEO check and YouTube title, description and thumbnail updates.'],
+['Pro, free during beta','Proof Page: each listed fact with its video frame, timestamp and source.'],
+['Pricing','Not decided yet. We will ask early users before charging.']]],
+guide:['From raw clip to finished video','Start with two minutes of footage.',STUDIO,'Start editing',[
+['1. Upload','Choose an MP4 or drag it onto the preview.'],['2. Add captions','Import an .srt file, or paste your script to estimate timing.'],
+['3. Edit','Press Auto edit, then correct anything that looks wrong.'],['4. Export','Keep the tab visible. Export takes as long as the video.'],
+['Keyboard','Space plays, S splits, Delete removes, Ctrl or Cmd + Z undoes.'],['Good to know','Use desktop Chrome. Long videos are not reliable yet.']]]};
+const w=document.querySelector('.w'),foot=document.querySelector('footer'),el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const [feat,more,faq,end]=[...w.querySelectorAll(':scope>section')];
+[w.querySelector('header'),w.querySelector('.app'),more,end].forEach(x=>x.dataset.v='home');feat.dataset.v='editor';faq.dataset.v='guide';
+for(const [key,[h,sub,url,cta,cards]] of Object.entries(data)){const page=el('div');page.dataset.v=key;const head=el('header');const go=el('a',cta,'btn');go.href=url;head.append(el('h1',h),el('p',sub),go);
+const grid=el('div','','grid');cards.forEach(([t,d])=>{const c=el('article','','card pop');c.append(el('h3',t),el('p',d));grid.append(c)});page.append(head,grid);w.insertBefore(page,key==='editor'?feat:key==='guide'?faq:foot)}
+const route=()=>{const k=location.hash.slice(1),v=data[k]?k:'home';w.querySelectorAll('[data-v]').forEach(x=>{x.hidden=x.dataset.v!==v;if(!x.hidden)x.querySelectorAll('.rv').forEach(y=>y.classList.add('in'));if(!x.hidden)x.classList.add('in')});document.querySelectorAll('nav a[href^="#"]').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+v?'page':'false'));scrollTo(0,0)};
+addEventListener('hashchange',route);route()})();</script><style>/* micro-interactions */
+button,.file,.btn{position:relative;overflow:hidden;transition:transform .22s cubic-bezier(.3,1.7,.5,1),box-shadow .22s,border-color .2s!important}
+button:not(:disabled):hover,.file:hover,.btn:hover{transform:translateY(-3px)}button:not(:disabled):active,.file:active,.btn:active{transform:scale(.94)}
+.main::before,.btn::before{content:'';position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(100deg,transparent,#fff8,transparent);transform:skewX(-20deg);pointer-events:none}.main:hover::before,.btn:hover::before{left:130%;transition:left .7s}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.25;width:12px;height:12px;translate:-50% -50%;pointer-events:none;animation:rip .6s ease-out forwards}@keyframes rip{to{scale:22;opacity:0}}
+aside,.box,.step,.card{background-image:radial-gradient(240px at var(--mx,-300px) var(--my,-300px),color-mix(in srgb,var(--go,var(--a)) 14%,transparent),transparent)!important}
+aside,.box,.step,#studio section>*,.shortsmain>*{animation:in .5s cubic-bezier(.2,.8,.2,1) backwards}.box:nth-of-type(2),.step:nth-of-type(2){animation-delay:.08s}.box:nth-of-type(3){animation-delay:.16s}@keyframes in{from{opacity:0;translate:0 14px}}
+details[open]>:not(summary){animation:in .3s}summary{transition:color .2s,padding-left .2s}summary:hover{color:var(--go,var(--a));padding-left:4px}
+.bar{animation:grow .35s cubic-bezier(.3,1.6,.5,1);transition:filter .2s}.bar:hover{filter:brightness(1.2)}@keyframes grow{from{scale:.6 1;opacity:0}}
+.say{animation:in .35s}input[type=range]{cursor:grab}input[type=range]:hover{filter:drop-shadow(0 0 6px var(--go,var(--a)))}
+canvas{transition:box-shadow .3s}canvas:hover,canvas.over{box-shadow:0 0 0 2px var(--go,var(--a)),0 22px 60px #0008!important}
+.top a,nav a:not(.btn){background:linear-gradient(currentColor,currentColor) 0 100%/0 2px no-repeat;transition:background-size .25s}.top a:hover,nav a:not(.btn):hover{background-size:100% 2px}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}</style>
+<script>(()=>{addEventListener('pointerdown',e=>{const b=e.target.closest('button,.file,.btn');if(!b||b.disabled)return;const r=b.getBoundingClientRect(),d=document.createElement('span');d.className='rip';d.style.left=e.clientX-r.left+'px';d.style.top=e.clientY-r.top+'px';b.append(d);setTimeout(()=>d.remove(),650)});
+addEventListener('pointermove',e=>{const p=e.target.closest&&e.target.closest('aside,.box,.step,.card');if(!p)return;const r=p.getBoundingClientRect();p.style.setProperty('--mx',e.clientX-r.left+'px');p.style.setProperty('--my',e.clientY-r.top+'px')});
+const s=document.getElementById('status');if(s)new MutationObserver(()=>{s.classList.remove('say');s.offsetWidth;s.classList.add('say')}).observe(s,{childList:true});
+const c=document.getElementById('c');if(c){['dragenter','dragover'].forEach(n=>c.addEventListener(n,()=>c.classList.add('over')));['dragleave','drop'].forEach(n=>c.addEventListener(n,()=>c.classList.remove('over')))}})();</script><style>.w>nav{box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax);border-bottom:1px solid var(--line);background:var(--bg)!important;backdrop-filter:none}</style><style>/* header */
+nav b,.top b{display:flex!important;align-items:center;gap:10px;font-size:21px!important;line-height:1}
+nav b::before,.top b::before{content:'▶';display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--go,var(--a));color:var(--on);font-size:13px;flex:none}
+body>nav,.top{padding:12px 24px!important;min-height:66px;gap:12px!important}</style><style>.w>nav{margin:0 calc(50% - 50vw)!important;padding:12px 24px!important;min-height:66px;box-shadow:none!important;clip-path:none!important;gap:22px}.w>nav .btn{padding:9px 20px}
+#three{width:min(100%,520px);height:300px;margin:20px auto -10px;display:block}</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/* original 3D clapperboard and film reel */
+(()=>{if(!window.THREE)return;const head=document.querySelector('.w>header'),cv=document.createElement('canvas');cv.id='three';cv.setAttribute('aria-hidden','true');let R;try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){return}head.append(cv);
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,520/300,.1,100);cam.position.set(0,.2,9);
+S.add(new THREE.AmbientLight(0xffffff,.55));const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(3,4,5);S.add(sun);const rim=new THREE.PointLight(0x7a5cff,1.2,20);rim.position.set(-4,1,2);S.add(rim);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.4,metalness:.25}),dark=mat(0x221c3d),gold=mat(0xffb020),white=mat(0xf3f0ff);
+const mesh=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o},box=(w,h,d,m,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+const all=new THREE.Group();S.add(all);const slate=new THREE.Group();slate.position.x=-1;all.add(slate);
+box(3,1.9,.3,dark,0,-.35,0,slate);[0,-.4,-.8].forEach((y,i)=>box(i===2?1.4:2.4,.07,.02,i?white:gold,i===2?-.5:0,y,.17,slate));
+const stripes=(p,y)=>{box(3,.36,.32,white,1.5,y,0,p);for(let i=0;i<5;i++){const s=box(.28,.38,.34,dark,.3+i*.6,y,0,p);s.scale.y=.95;s.rotation.z=-.0}};
+const low=new THREE.Group();low.position.set(-1.5,.62,0);slate.add(low);stripes(low,.18);const top=new THREE.Group();top.position.set(-1.5,1,0);slate.add(top);stripes(top,.18);
+const reel=new THREE.Group();reel.position.set(1.9,-.1,.1);all.add(reel);
+[-.2,.2].forEach(z=>{mesh(new THREE.TorusGeometry(1.15,.09,12,64),gold,0,0,z,reel);for(let i=0;i<5;i++){const a=i*Math.PI*.4,s=box(.2,1.1,.06,gold,Math.cos(a)*.58,Math.sin(a)*.58,z,reel);s.rotation.z=a-Math.PI/2}mesh(new THREE.CylinderGeometry(.3,.3,.1,32),white,0,0,z,reel).rotation.x=Math.PI/2});
+mesh(new THREE.CylinderGeometry(.75,.75,.34,48),dark,0,0,0,reel).rotation.x=Math.PI/2;
+let mx=0,my=0;addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function frame(t){requestAnimationFrame(frame);if(!cv.offsetParent)return;const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio,2);if(cv.width!==Math.floor(w*d)){R.setPixelRatio(d);R.setSize(w,h,false);cam.aspect=w/h;cam.position.z=w<420?9.5:7.2;cam.updateProjectionMatrix()}
+const s=still?0:t/1000;reel.rotation.z=-s*.8;const k=s%3.5;top.rotation.z=k<1?.45*Math.sin(Math.PI*Math.min(1,k/1)):0;if(still)top.rotation.z=.25;all.position.y=Math.sin(s*1.3)*.08;all.rotation.y+=(mx*.8-.15-all.rotation.y)*.06;all.rotation.x+=(my*.4-all.rotation.x)*.06;R.render(S,cam)})(0)})();</script><style>.w>.app{display:none!important}
+.sc{position:relative;margin:34px auto 0;max-width:1000px;text-align:left;background:#14102a;color:#fff;border:1px solid #3a3170;border-radius:22px;padding:14px;box-shadow:0 40px 100px #0008,0 0 80px #7a5cff2e}
+.sc .tb{display:flex;gap:6px;margin-bottom:10px;align-items:center;font-size:12px;opacity:.8}.sc .tb i{width:10px;height:10px;border-radius:50%;background:#ffb020}.sc .tb i+i{background:#ff6b7d}.sc .tb i+i+i{background:#2fd3b5}
+.sc .top{display:grid;grid-template-columns:minmax(0,1fr) 22%;gap:12px}.sc .view{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9}.sc svg{display:block;width:100%;height:100%}
+.sc .phone{aspect-ratio:9/16;align-self:center;width:100%;border:4px solid #3a3170;border-radius:18px;overflow:hidden;position:relative;animation:bob 4s ease-in-out infinite}
+.sc .low{position:absolute;left:4%;bottom:18%;background:#ffb020;color:#1b1200;font-weight:800;padding:4px 14px;border-radius:6px;font-size:clamp(10px,2vw,20px);animation:low 8s infinite}
+.sc .phone svg{position:absolute;inset:0}.sc .cap{position:absolute;left:0;right:0;bottom:5%;text-align:center;font-weight:800;font-size:clamp(10px,2vw,19px);text-shadow:0 2px 6px #000}.sc .cap span{animation:word 2.4s infinite}.sc .cap span:nth-child(2){animation-delay:.6s}.sc .cap span:nth-child(3){animation-delay:1.2s}.sc .cap span:nth-child(4){animation-delay:1.8s}
+.sc .tr{position:relative;margin-top:12px}.sc .film{display:flex;gap:3px;height:54px}.sc .film b{flex:1 1 0;min-width:0;border-radius:6px;overflow:hidden;border:2px solid #7a5cff}
+.sc .film s{flex:.7 1 0;min-width:0;border-radius:6px;background:repeating-linear-gradient(45deg,#ff5d6f,#ff5d6f 6px,#c93a50 6px,#c93a50 12px);animation:cut 8s ease-in-out infinite}
+.sc .wave{display:flex;align-items:center;gap:2px;height:36px;margin-top:6px}.sc .wave i{flex:1;background:#2fd3b5;border-radius:2px;animation:wv 1.1s ease-in-out infinite alternate}
+.sc .ph{position:absolute;top:-6px;bottom:-4px;width:3px;background:#fff;box-shadow:0 0 12px #fff;animation:ph 8s linear infinite}.sc .sz{position:absolute;top:-22px;font-size:26px;translate:-50% 0;animation:sz 8s ease-in-out infinite}
+.sc .chip{position:absolute;background:#fff;color:#17132e;font-weight:800;font-size:13px;padding:7px 14px;border-radius:30px;box-shadow:0 10px 30px #0007;animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -9px}}@keyframes low{0%,8%{transform:translateX(-140%)}16%,70%{transform:none}80%,100%{transform:translateX(-140%)}}@keyframes word{0%,25%{color:#ffb020}26%,100%{color:#fff}}
+@keyframes cut{0%,35%{flex-grow:.7;opacity:1}50%,90%{flex-grow:0;opacity:0}}@keyframes wv{to{transform:scaleY(.3)}}@keyframes ph{from{left:0}to{left:100%}}@keyframes sz{0%{left:5%}30%{left:40%;rotate:0deg}34%{rotate:-25deg}38%{rotate:20deg}45%,100%{left:40%;opacity:0}}
+@media(max-width:600px){.sc .chip{display:none}}@media(prefers-reduced-motion:reduce){.sc *{animation:none!important}}</style>
+<script>(()=>{const head=document.querySelector('.w>header');
+const scene=(sky,sun,x=240)=>`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="${sky}"/><circle cx="${x}" cy="62" r="28" fill="${sun}"/><path d="M0 130L70 70l55 48 50-62 80 76 30-25 35 28v45H0z" fill="#2d2466"/><path d="M0 150q80-35 165-5t155-8v43H0z" fill="#171236"/><circle cx="92" cy="108" r="17" fill="#0b0820"/><path d="M58 180q2-52 34-52t34 52z" fill="#0b0820"/></svg>`;
+const looks=[['#ff8a5c','#ffd23f'],['#5b7cff','#fff'],['#2fbfa7','#ffe9a8'],['#c25be0','#ffd23f'],['#ff6b7d','#fff1c1'],['#3f4fbf','#ffb020']];
+const clips=looks.map((l,i)=>`<b>${scene(l[0],l[1],150+i*20)}</b>`);clips.splice(2,0,'<s></s>');clips.splice(5,0,'<s></s>');
+const d=document.createElement('div');d.className='sc';d.setAttribute('role','img');d.setAttribute('aria-label','Animation of a video being edited: pauses are cut from a timeline while titles and captions appear');
+d.innerHTML=`<div class="tb"><i></i><i></i><i></i>&nbsp;my-documentary.mp4</div><div class="top"><div class="view">${scene('#ff8a5c','#ffd23f')}<div class="low">The story of 1991</div><div class="cap"><span>Everything</span> <span>changed</span> <span>that</span> <span>summer</span></div></div><div class="phone">${scene('#5b7cff','#ffd23f',115).replace('0 0 320 180','42 0 101 180')}</div></div><div class="tr"><span class="sz">✂️</span><div class="film">${clips.join('')}</div><div class="wave">${Array.from({length:70},(_,i)=>`<i style="height:${20+Math.abs(Math.sin(i*1.7)*Math.cos(i*.3))*80}%;animation-delay:-${(i%9)/8}s"></i>`).join('')}</div><i class="ph"></i></div><span class="chip" style="left:-14px;top:34%">✂ Silence cut</span><span class="chip" style="right:-12px;top:12%;animation-delay:-1s">9:16 Shorts</span><span class="chip" style="right:18%;bottom:-16px;animation-delay:-2s">✨ Captions</span>`;
+head.append(d)})();</script><script>/* sample Proof Page preview */
+(()=>{const page=document.querySelector('.w>[data-v=pro]');if(!page)return;const box=document.createElement('div');box.style.cssText='max-width:720px;margin:44px auto 0';
+const h=document.createElement('h2');h.textContent='What your viewers see';const note=document.createElement('p');note.textContent='Sample with made-up examples, not real facts or sources.';note.style.opacity='.7';box.append(h,note);
+[['0:42','Example: 40 new schools opened','Source: Sample District Report, page 12',1],['2:15','Example: “We had never seen anything like it”','Source: Interview with a sample resident',1],['4:03','Example: Prices doubled in one year','No source given',0]].forEach(([t,title,src,ok])=>{const a=document.createElement('article');a.className='card pop';a.style.cssText='display:flex;gap:16px;align-items:center;margin-top:14px';
+const shot=document.createElement('div');shot.textContent='▶ '+t;shot.style.cssText='flex:none;width:120px;aspect-ratio:16/9;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#4a2fc9,#ff6b7d);color:#fff;font-weight:800';
+const txt=document.createElement('div'),b=document.createElement('h3'),sp=document.createElement('p');b.textContent=title;b.style.fontSize='17px';sp.textContent=src;sp.style.color=ok?'#2fb89c':'#ff6b7d';txt.append(b,sp);a.append(shot,txt);box.append(a)});page.append(box)})();</script><script>document.querySelector('[data-v=ai]').append(Object.assign(document.createElement('p'),{textContent:'AI features are not connected on this website yet. Silence cutting and all manual tools work.'}))</script></body></html>
